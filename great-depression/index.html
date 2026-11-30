@@ -408,9 +408,11 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
          paths        the starting choices on the first screen. Each path has
                       its own card text, "decisions" (category, label,
                       description, hint, effects), "events" (tag, headline,
-                      body, image, effects, chance and conditions) and
-                      historical "notes"
-         noEvent      what the news panel says on a turn with no event
+                      body, image, effects, year, chance and conditions),
+                      historical "notes", and "noEvent": what the news
+                      panel says on that path on a turn with no event.
+                      An event with a "year" always happens in that year;
+                      events with year null are picked at random.
          finalEndings shown after the last turn, picked by the average of
                       the bars: "win" above winAbove, "mixed" above
                       mixedAbove, otherwise "lose"
@@ -456,7 +458,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     "tagCrisis": "[Crisis]",
     "tagWarn": "[Developing situation]",
     "tagGood": "[Good news]",
-    "eventDateline": "1930: . WHAT HAPPENS? SEVERE DROUGHT CONDITIONS BEGIN AFFECTING THE GREAT PLAINS. FARMERS STRUGGLE TO GROW CROPS BECAUSE OF THE LACK OF RAINFALL. YOUR FARMLAND BECOMES INCREASINGLY DRY, AND YOUR HARVEST BEGINS PRODUCING LESS FOOD AND INCOME.",
+    "eventDateline": "{year}",
     "effectsPrefix": "[Immediate effects:]",
     "decisionsPanel": "YOUR SITUATION: YOU NOTICE THAT YOUR CROPS ARE NOT GROWING PROPERLY. YOU MUST DECIDE HOW TO PROTECT YOUR FARM AND FAMILY. DECISION: WHAT WILL YOU DO?",
     "decisionsPrompt": "[Select your course:]",
@@ -473,7 +475,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
   "game": {
     "startYear": 1929,
     "yearStep": 1,
-    "turns": 5,
+    "turns": 11,
     "choicesPerTurn": 3,
     "eventChance": 65,
     "money": {
@@ -481,8 +483,8 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
       "name": "[Money]",
       "label": "[Money label]",
       "prefix": "$",
-      "start": 10000,
-      "income": 1000,
+      "start": 5000,
+      "income": 500,
       "loseBelow": -2000,
       "ending": {
         "title": "[Out of money title]",
@@ -496,25 +498,25 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         "name": "Health",
         "start": 45,
         "lowerIsBetter": false,
-        "canLose": false,
-        "loseAt": 0,
+        "canLose": true,
+        "loseAt": 20,
         "ending": {
-          "title": "[Stat 2 ending title]",
-          "verdict": "[Stat 2 ending verdict]",
-          "text": "[Stat 2 ending text]"
+          "title": "Oh, no! You're dead! Whoops!",
+          "verdict": "",
+          "text": ""
         }
       },
       {
         "id": "s3",
         "name": "Hunger",
         "start": 55,
-        "lowerIsBetter": false,
+        "lowerIsBetter": true,
         "canLose": true,
-        "loseAt": 8,
+        "loseAt": 80,
         "ending": {
-          "title": "[Stat 3 ending title]",
-          "verdict": "[Stat 3 ending verdict]",
-          "text": "[Stat 3 ending text]"
+          "title": "Congratulations! You've starved to death!",
+          "verdict": "",
+          "text": ""
         }
       },
       {
@@ -523,24 +525,24 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         "start": 60,
         "lowerIsBetter": false,
         "canLose": true,
-        "loseAt": 8,
+        "loseAt": 20,
         "ending": {
-          "title": "[Stat 4 ending title]",
-          "verdict": "[Stat 4 ending verdict]",
-          "text": "[Stat 4 ending text]"
+          "title": "You're homeless now! Wow!",
+          "verdict": "",
+          "text": ""
         }
       },
       {
         "id": "s5",
         "name": "Hope",
-        "start": 20,
-        "lowerIsBetter": true,
+        "start": 70,
+        "lowerIsBetter": false,
         "canLose": true,
-        "loseAt": 90,
+        "loseAt": 20,
         "ending": {
-          "title": "[Stat 5 ending title]",
-          "verdict": "[Stat 5 ending verdict]",
-          "text": "[Stat 5 ending text]"
+          "title": "You've lost all hope and committed suicide!",
+          "verdict": "",
+          "text": ""
         }
       }
     ],
@@ -549,7 +551,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         "id": "p1",
         "icon": "✦",
         "name": "The Unemployed Factory Worker",
-        "era": " ERA/YEARS: 1929-1933",
+        "era": "[1929-1939]",
         "description": "You are a 28-year-old factory worker residing in Chicago, Illinois. Prior to the Great Depression, you were employed, earning enough money to sustain you and your family, and lived in an apartment. After the 1929 stock market crash, the factory at which you worked starts to go out of business and shut down.  You become unemployed and suddenly have no source of income. You need to come up with ways of sustaining you and your family while looking for work.   ",
         "button": "[Begin as path 1]",
         "label": "[Path 1 label]",
@@ -557,9 +559,9 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
           {
             "id": "p1d1",
             "category": "[Choice ]",
-            "label": "A",
-            "description": "A. Keep all your savings in the bank.  You believe the economy will recover soon, so you leave your entire $10,000 in the bank. Effect -",
-            "hint": "Effect - Effect - Money: +$500 - Health: -5 - Hunger: -5 - Housing: +5 - Hope: +10",
+            "label": "[A]",
+            "description": "A. Keep all your savings in the bank.  You believe the economy will recover soon, so you leave all of your money in the bank. ",
+            "hint": "Effect - Money: +$500 - Health: -5 - Hunger: +5 - Housing: -5 - Hope: 10",
             "effects": {
               "money": 500,
               "s2": -5,
@@ -572,37 +574,37 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
             "id": "p1d2",
             "category": "[Choice ]",
             "label": "[C]",
-            "description": "C. C. Spend $2,000 on food and emergency supplies. You decide to prepare for difficult times by purchasing food and household necessities. ",
-            "hint": "Effect - - Money: -$2,000 - Health: +5 - Hunger: -10 - Housing: +0 - Hope: +5",
+            "description": "C. Spend $2,000 on food and emergency supplies. You decide to prepare for difficult times by purchasing food and household necessities. ",
+            "hint": "Effect - Money: -$2,000 - Health: +5 - Hunger: -10 - Housing: +0 - Hope: -5",
             "effects": {
               "money": -2000,
               "s2": 5,
               "s3": -10,
               "s4": 0,
-              "s5": 5
+              "s5": -5
             }
           },
           {
             "id": "p1d3",
             "category": "[Choice ]",
-            "label": "[B -",
-            "description": "B. Withdraw $5,000 and keep it somewhere safe.  You become concerned about the economy and withdraw half your savings to protect yourself against possible bank problems.",
-            "hint": "Effect   - Money: $10,000 (no change) - Health: +0 - Hunger: +0 - Housing: +0 - Hope: +10",
+            "label": "[B] -",
+            "description": "B. Withdraw some money and keep it somewhere safe.  You become concerned about the economy and withdraw half your savings to protect yourself against possible bank problems.",
+            "hint": "Effect   - Money: +$0 - Health: +0 - Hunger: +0 - Housing: +0 - Hope: -5",
             "effects": {
               "money": 0,
               "s2": 0,
               "s3": 0,
               "s4": 0,
-              "s5": 10
+              "s5": -5
             }
           }
         ],
         "events": [
           {
-            "id": "p1e2",
-            "tag": "warn",
-            "headline": "[Event 2 headline]",
-            "body": "[What happened]",
+            "id": "p1y1929",
+            "tag": "crisis",
+            "headline": "America's Economy Begins to Collapse",
+            "body": "The stock market crash of October 1929 causes financial panic across the country. Businesses begin struggling, investors lose money, and workers become concerned about their jobs.",
             "image": {
               "src": "",
               "alt": "[Image description]",
@@ -616,38 +618,61 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
               "s5": 0
             },
             "chance": 100,
-            "conditions": [
-              {
-                "stat": "s3",
-                "op": "below",
-                "value": 50
-              }
-            ]
+            "year": 1929,
+            "conditions": []
           },
           {
-            "id": "p1e3",
-            "tag": "good",
-            "headline": "[Event 3 headline]",
-            "body": "[What happened]",
+            "id": "p1e2",
+            "tag": "warn",
+            "headline": "An Uncertain Future",
+            "body": "Although your factory job remains available, there are fears for the future following the fall of the stock market. Take the opportunity to handle your finances and prepare for the future. ",
             "image": {
               "src": "",
               "alt": "[Image description]",
               "caption": "[Image caption and credit]"
             },
             "effects": {
-              "money": 0,
-              "s2": 0,
+              "money": -500,
+              "s2": -5,
               "s3": 0,
               "s4": 0,
-              "s5": 0
+              "s5": -5
             },
-            "chance": 30,
-            "conditions": []
+            "chance": 20,
+            "conditions": [],
+            "year": null
+          },
+          {
+            "id": "p1e3",
+            "tag": "good",
+            "headline": "A New Start",
+            "body": "Since FDR has been elected, the nation is starting to work towards remedies. Investigate new employment options, apply for New Deal social programs, and obtain other help where possible to plan for a positive future for your family. ",
+            "image": {
+              "src": "",
+              "alt": "[Image description]",
+              "caption": "[Image caption and credit]"
+            },
+            "effects": {
+              "money": 1000,
+              "s2": 15,
+              "s3": -10,
+              "s4": 30,
+              "s5": 20
+            },
+            "chance": 100,
+            "conditions": [
+              {
+                "stat": "s4",
+                "op": "below",
+                "value": 50
+              }
+            ],
+            "year": null
           },
           {
             "id": "ewkfnoq",
             "tag": "warn",
-            "headline": "[Every Dollar Counts]",
+            "headline": "Every Dollar Counts",
             "body": "\nThe headlines are quiet today, but the daily grind doesn't stop. You spend the morning hunting for work, trying to stretch your remaining coins to cover rent and put food on the table. Every single decision counts right now—make sure you're ready for whatever comes next.\n",
             "image": {
               "src": "",
@@ -655,14 +680,36 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
               "caption": "[Image caption and credit]"
             },
             "effects": {
-              "money": 0,
-              "s2": 0,
+              "money": -250,
+              "s2": -2,
               "s3": 0,
-              "s4": 0,
-              "s5": 0
+              "s4": -5,
+              "s5": -2
             },
-            "chance": 100,
-            "conditions": []
+            "chance": 80,
+            "conditions": [],
+            "year": null
+          },
+          {
+            "id": "ejv2r5z",
+            "tag": "warn",
+            "headline": "Making Do",
+            "body": "Continued effects of the depression mean that both work and finances are proving troublesome. Use this period to rest and to seek help. Also, plan for another challenging year. ",
+            "image": {
+              "src": "",
+              "alt": "[Image description]",
+              "caption": "[Image caption and credit]"
+            },
+            "effects": {
+              "money": -500,
+              "s2": -5,
+              "s3": 5,
+              "s4": 0,
+              "s5": -5
+            },
+            "chance": 50,
+            "conditions": [],
+            "year": null
           }
         ],
         "notes": [
@@ -676,16 +723,21 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
             "title": "The New Deal",
             "body": "     The New Deal was introduced by President Franklin D. Roosevelt in 1933. These programs were aimed at providing job opportunities and financial assistance. Some of the programs under the New Deal included the Civilian Conservation Corps (CCC).  Library of Congress+1"
           }
-        ]
+        ],
+        "noEvent": {
+          "dateline": "{year}",
+          "headline": "Every Penny Counts ",
+          "body": "Every Penny Counts\n\nThere have been no big happenings for the day, yet life has remained tough. You are still looking for employment while at the same time struggling to save money to make ends meet.\n"
+        }
       },
       {
         "id": "p2",
         "icon": "✦",
         "name": "The Dust Bowl Farmer",
-        "era": "[1930-1939",
+        "era": "[1929-1939]",
         "description": "You are a 35-year-old farmer residing in Oklahoma, along with your wife and two children. Your farm used to provide you with all the food and money necessary before the Great Depression started. The economy starts to collapse, and drought becomes an additional problem in farming.\n\nDust storms are destroying your farmlands, crops do not succeed, and your family is barely surviving. Now you need to choose whether to try to reconstruct your farm or move away from Oklahoma.\n",
-        "button": "[Begin as path 2]",
-        "label": "[Path 2 label]",
+        "button": "[Begin as Farmer]",
+        "label": "[Path 2]",
         "decisions": [
           {
             "id": "p2d2",
@@ -732,30 +784,10 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         ],
         "events": [
           {
-            "id": "p2e1",
+            "id": "p2y1929",
             "tag": "crisis",
-            "headline": "Preparing for the Drought ",
-            "body": "The weather has been unusually dry, and your crops are beginning to struggle. You must manage your farm savings, protect your supplies, and prepare your family for difficult conditions.\n",
-            "image": {
-              "src": "",
-              "alt": "[Image description]",
-              "caption": "[Image caption and credit]"
-            },
-            "effects": {
-              "money": 0,
-              "s2": 0,
-              "s3": 0,
-              "s4": 0,
-              "s5": 0
-            },
-            "chance": 30,
-            "conditions": []
-          },
-          {
-            "id": "p2e2",
-            "tag": "warn",
-            "headline": "[Event 2 headline]",
-            "body": "[What happened]",
+            "headline": "America's Economy Begins to Collapse",
+            "body": "The stock market crash of October 1929 causes financial panic across the country. Businesses begin struggling, investors lose money, and workers become concerned about their jobs.",
             "image": {
               "src": "",
               "alt": "[Image description]",
@@ -769,19 +801,14 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
               "s5": 0
             },
             "chance": 100,
-            "conditions": [
-              {
-                "stat": "s3",
-                "op": "below",
-                "value": 50
-              }
-            ]
+            "year": 1929,
+            "conditions": []
           },
           {
-            "id": "p2e3",
-            "tag": "good",
-            "headline": "[Event 3 headline]",
-            "body": "[What happened]",
+            "id": "p2y1930",
+            "tag": "crisis",
+            "headline": "Severe Drought Conditions Begin Affecting the Great Plains",
+            "body": "Farmers struggle to grow crops because of the lack of rainfall. Your farmland becomes increasingly dry, and your harvest begins producing less food and income.",
             "image": {
               "src": "",
               "alt": "[Image description]",
@@ -794,46 +821,131 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
               "s4": 0,
               "s5": 0
             },
-            "chance": 30,
+            "chance": 100,
+            "year": 1930,
             "conditions": []
+          },
+          {
+            "id": "p2e1",
+            "tag": "crisis",
+            "headline": "Preparing for the Drought ",
+            "body": "The weather has been unusually dry, and your crops are beginning to struggle. You must manage your farm savings, protect your supplies, and prepare your family for difficult conditions.\n",
+            "image": {
+              "src": "",
+              "alt": "[Image description]",
+              "caption": "[Image caption and credit]"
+            },
+            "effects": {
+              "money": -1000,
+              "s2": -5,
+              "s3": 5,
+              "s4": 0,
+              "s5": -10
+            },
+            "chance": 60,
+            "conditions": [],
+            "year": null
+          },
+          {
+            "id": "p2e2",
+            "tag": "warn",
+            "headline": "Crop Prices Continue to Fall!",
+            "body": "Your harvest just became less valuable: between 1929 and 1932, agricultural prices dropped by an average of 55%, with recovering prices ushered in with the FDR administration until a secondary 1937-1939 price drop. This directly hinders your ability to make enough money as a farmer. Sorry :(",
+            "image": {
+              "src": "",
+              "alt": "[Image description]",
+              "caption": "[Image caption and credit]"
+            },
+            "effects": {
+              "money": -1000,
+              "s2": 0,
+              "s3": 0,
+              "s4": 0,
+              "s5": 0
+            },
+            "chance": 45,
+            "conditions": [],
+            "year": null
+          },
+          {
+            "id": "p2e3",
+            "tag": "good",
+            "headline": "Crop Prices Rise!",
+            "body": "Following the inauguration of FDR, Roosevelt implemented many social programs as part of the New Deal policy. Some of these programs helped struggling farmers by purchasing excess grain, raising the price of agricultural products and allowing farmers to take in more of an income for their labor. Yippee!",
+            "image": {
+              "src": "",
+              "alt": "[Image description]",
+              "caption": "[Image caption and credit]"
+            },
+            "effects": {
+              "money": 500,
+              "s2": 0,
+              "s3": 0,
+              "s4": 0,
+              "s5": 0
+            },
+            "chance": 50,
+            "conditions": [],
+            "year": null
+          },
+          {
+            "id": "elowylq",
+            "tag": "warn",
+            "headline": "Ensuring Family Wellbeing",
+            "body": "Following yet another disastrous dust bowl, your farm is still having difficulty recovering. Therefore, take time to handle your finances, obtain help and establish how best to maximise family survival prospects. ",
+            "image": {
+              "src": "",
+              "alt": "[Image description]",
+              "caption": "[Image caption and credit]"
+            },
+            "effects": {
+              "money": -500,
+              "s2": -5,
+              "s3": 5,
+              "s4": 0,
+              "s5": -5
+            },
+            "chance": 50,
+            "conditions": [],
+            "year": null
           }
         ],
         "notes": [
           {
             "id": "p2n1",
-            "title": "[Historical note 1 title]",
-            "body": "[Historical note text]"
+            "title": "U.S. Food Price Index - Farm",
+            "body": "Nber Macrohistory Database | NBER. NBER Macrohistory Database. (n.d.). https://www.nber.org/research/data/nber-macrohistory-database "
           },
           {
             "id": "p2n2",
             "title": "[Historical note 2 title]",
             "body": "[Historical note text]"
           }
-        ]
+        ],
+        "noEvent": {
+          "dateline": "{year}",
+          "headline": "Every Penny Counts ",
+          "body": "[What a quiet year is like for the farmer]"
+        }
       }
     ],
-    "noEvent": {
-      "dateline": "1929: STOCK MARKET CRASH HEADLINE: AMERICA'S ECONOMY BEGINS TO COLLAPSE THE STOCK MARKET CRASH OF OCTOBER 1929 CAUSES FINANCIAL PANIC ACROSS THE COUNTRY. BUSINESSES BEGIN STRUGGLING, INVESTORS LOSE MONEY, AND WORKERS BECOME CONCERNED ABOUT THEIR JOBS. ",
-      "headline": "Every Penny Counts ",
-      "body": "Every Penny Counts\n\nThere have been no big happenings for the day, yet life has remained tough. You are still looking for employment while at the same time struggling to save money to make ends meet.\n"
-    },
     "finalEndings": {
       "winAbove": 70,
       "mixedAbove": 45,
       "win": {
-        "title": "[Best ending title]",
-        "verdict": "[Best ending verdict]",
-        "text": "[Best ending text]"
+        "title": "Not Just Surviving, But Thriving!",
+        "verdict": "",
+        "text": "Congratulations on keeping your family going strong through a time of unprecedented economic strife! Yippee! :D"
       },
       "mixed": {
-        "title": "[Middle ending title]",
-        "verdict": "[Middle ending verdict]",
-        "text": "[Middle ending text]"
+        "title": "You Survived!",
+        "verdict": "",
+        "text": "It wasn't easy, but you managed to keep things afloat during the worst economic hardship in American history! You should be proud :)"
       },
       "lose": {
-        "title": "[Worst ending title]",
-        "verdict": "[Worst ending verdict]",
-        "text": "[Worst ending text]"
+        "title": "At Least You're Alive (Probably...)",
+        "verdict": "",
+        "text": "Times were rough, but at least you tried. :("
       }
     }
   }
@@ -893,6 +1005,9 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     const STAT_IDS = ['s1', 's2', 's3', 's4', 's5'];
     function effects() { const fx = { money: 0 }; STAT_IDS.forEach(id => { fx[id] = 0; }); return fx; }
     function ending(name) { return { title: '[' + name + ' title]', verdict: '[' + name + ' verdict]', text: '[' + name + ' text]' }; }
+    function noEvent() {
+      return { dateline: '[{year} — No major event]', headline: '[Headline for a quiet turn]', body: '[Text shown when no event happens this turn]' };
+    }
     function path(p) {
       return {
         id: 'p' + p,
@@ -912,9 +1027,11 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
           image: { src: '', alt: '[Image description]', caption: '[Image caption and credit]' },
           effects: effects(),
           chance: e === 2 ? 100 : 30,
+          year: null,
           conditions: e === 2 ? [{ stat: 's3', op: 'below', value: 50 }] : []
         })),
-        notes: [1, 2].map(n => ({ id: 'p' + p + 'n' + n, title: '[Historical note ' + n + ' title]', body: '[Historical note text]' }))
+        notes: [1, 2].map(n => ({ id: 'p' + p + 'n' + n, title: '[Historical note ' + n + ' title]', body: '[Historical note text]' })),
+        noEvent: noEvent()
       };
     }
     return {
@@ -983,11 +1100,6 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
           { id: 's5', name: '[Stat 5]', start: 20, lowerIsBetter: true, canLose: true, loseAt: 90, ending: ending('Stat 5 ending') }
         ],
         paths: [path(1), path(2)],
-        noEvent: {
-          dateline: '[{year} — No major event]',
-          headline: '[Headline for a quiet turn]',
-          body: '[Text shown when no event happens this turn]'
-        },
         finalEndings: {
           winAbove: 70,
           mixedAbove: 45,
@@ -1014,8 +1126,13 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     if (!Array.isArray(g.stats) || !g.stats.length) g.stats = clone(DEFAULTS.game.stats);
     g.stats.forEach(s => { s.ending = Object.assign({ title: '', verdict: '', text: '' }, s.ending); });
     if (!Array.isArray(g.paths) || !g.paths.length) g.paths = clone(DEFAULTS.game.paths);
+    // Each path has its own quiet-turn text. Older files had one shared
+    // "noEvent" for the whole game: copy it into every path, then remove it.
+    const sharedNoEvent = Object.assign(clone(DEFAULTS.game.paths[0].noEvent), g.noEvent);
+    delete g.noEvent;
     g.paths.forEach(p => {
       ['decisions', 'events', 'notes'].forEach(k => { if (!Array.isArray(p[k])) p[k] = []; });
+      p.noEvent = Object.assign(clone(sharedNoEvent), p.noEvent);
       p.decisions.forEach(x => { if (!x.effects || typeof x.effects !== 'object') x.effects = {}; });
       p.events.forEach(x => {
         if (!x.effects || typeof x.effects !== 'object') x.effects = {};
@@ -1023,6 +1140,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         if (!Array.isArray(x.conditions)) x.conditions = [];
         if (!TAGS.includes(x.tag)) x.tag = 'warn';
         if (x.chance == null) x.chance = 100;
+        if (x.year === undefined || x.year === '') x.year = null;
       });
     });
     return d;
@@ -1161,7 +1279,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
       pathEra: 'Small line under the name',
       pathDescription: 'Description',
       pathButton: 'Button text',
-      pathLabel: 'Label at the top of the game screen',
+      pathLabel: 'Small label above the name on the game screen',
       playPath: 'Play this path',
       deletePath: 'Delete path',
       addPath: 'Add path',
@@ -1175,7 +1293,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
       addDecision: 'Add decision',
       deleteDecision: 'Delete decision',
       events: 'Events',
-      eventsHelp: 'Each turn, one event may happen. An event can only happen if all of its conditions are true, and then only with its chance.',
+      eventsHelp: 'Each turn, one event may happen. An event with a Year always happens in that year (if its conditions are true) and never in any other year. Events with no year are picked at random: an event can only happen if all of its conditions are true, and then only with its chance.',
       event: 'Event {n}',
       tag: 'Type',
       tagNames: { crisis: 'Crisis', warn: 'Warning', good: 'Good news' },
@@ -1185,7 +1303,9 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
       removeImage: 'Remove image',
       imageAlt: 'Image description (for screen readers)',
       imageCaption: 'Image caption and credit',
-      chance: 'Chance it happens when its conditions are true (0–100)',
+      eventYear: 'Year (leave empty for any year)',
+      anyYear: 'any year',
+      chance: 'Chance it happens when its conditions are true (0–100). Not used if a year is set.',
       conditions: 'Conditions (all must be true)',
       noConditions: 'No conditions: it can happen any turn.',
       condWhat: 'When',
@@ -1206,7 +1326,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
       deleteNote: 'Delete note',
       effects: 'Effects (for example 5, or -5 to lower it)',
       noEvent: 'Turn with no event',
-      noEventHelp: 'What the news panel says when no event happens. {year} is filled in.',
+      noEventHelp: 'What the news panel says on this path when no event happens. {year} is filled in.',
       dateline: 'Dateline',
       final: 'Final endings',
       finalHelp: 'Shown after the last turn. The game averages the bars (for "lower is better" bars it counts 100 minus the value) and picks an ending.',
@@ -1505,10 +1625,20 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     return c.op === 'above' ? v > Number(c.value) : v < Number(c.value);
   }
 
-  // Pick this turn's event: one whose conditions are all true and whose
-  // own chance comes up, and then only with the game's event chance.
+  // An event's year, or null if it can happen in any year.
+  function eventYear(e) { return e.year === '' || e.year == null || isNaN(Number(e.year)) ? null : Number(e.year); }
+
+  // Pick this turn's event. An event set to this turn's year always happens
+  // (if its conditions are true). Otherwise pick from the events with no year:
+  // one whose conditions are all true and whose own chance comes up, and then
+  // only with the game's event chance. An event set to a year never happens
+  // in any other year.
   function rollEvent() {
-    const eligible = currentPath().events.filter(e => e.conditions.every(conditionTrue) && Math.random() * 100 < Number(e.chance));
+    const year = yearOf(run.turn);
+    const events = currentPath().events;
+    const thisYear = events.filter(e => eventYear(e) === year && e.conditions.every(conditionTrue));
+    if (thisYear.length) { run.eventId = thisYear[Math.floor(Math.random() * thisYear.length)].id; return; }
+    const eligible = events.filter(e => eventYear(e) === null && e.conditions.every(conditionTrue) && Math.random() * 100 < Number(e.chance));
     if (!eligible.length || Math.random() * 100 >= Number(data.game.eventChance)) run.eventId = null;
     else run.eventId = eligible[Math.floor(Math.random() * eligible.length)].id;
   }
@@ -1656,7 +1786,8 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     const view = el('div', { class: 'screen game' });
 
     const header = el('div', { class: 'game-header' });
-    header.append(txt('span', pp + '.label', 'industry-label'), txt('h1', 'page.title'), txt('div', 'page.gameSubtitle', 'subtitle'));
+    // The big heading is this path's own name (the same text as on its start card).
+    header.append(txt('span', pp + '.label', 'industry-label'), txt('h1', pp + '.name'), txt('div', 'page.gameSubtitle', 'subtitle'));
 
     const layout = el('div', { class: 'game-layout' });
     const left = el('div', { class: 'left-col' });
@@ -1700,8 +1831,8 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     news.id = 'event-panel';
     const ev = currentEvent();
     if (!ev) {
-      news.append(txt('div', 'game.noEvent.dateline', 'news-dateline', { year: year }), txt('div', 'game.noEvent.headline', 'news-headline'),
-        txt('div', 'game.noEvent.body', 'news-body'));
+      news.append(txt('div', pp + '.noEvent.dateline', 'news-dateline', { year: year }), txt('div', pp + '.noEvent.headline', 'news-headline'),
+        txt('div', pp + '.noEvent.body', 'news-body'));
     } else {
       const ep = pp + '.events.' + P.events.indexOf(ev);
       news.append(txt('span', TAG_TEXT[ev.tag], 'event-tag ' + ev.tag), txt('div', 'ui.eventDateline', 'news-dateline', { year: year }),
@@ -2030,6 +2161,8 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     <ol>
       <li>Click any text with a dotted outline around it and type. Press Enter to finish a one-line
         text like the title.</li>
+      <li>The game's title is on the start screen. On the game screen, the big heading is the
+        <b>path's name</b>, so changing it there changes that path's name, not the game's title.</li>
       <li>The <b>How to play</b> box on the start screen is one rule per line.</li>
       <li>For text that isn't on the screen right now (panel headings, button words, messages),
         click <b>Other text…</b> in the dark bar, change the boxes, then click <b>Apply</b>.</li>
@@ -2062,12 +2195,15 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
             <code>-5</code> lowers it, <code>0</code> leaves it alone.</li>
           <li><b>Events:</b> pick the <b>Type</b> (crisis, warning or good news) and type the <b>Headline</b> and
             <b>What happened</b>. Add effects, a picture with <b>Upload image</b>, and a caption with its credit.
+            Type a <b>Year</b> to make the event happen in that year every time, and never in any other year.
+            Each path has its own events, so a year can have a different event on each path. Leave the year
+            empty for an event that can happen at random in any year.
             <b>Conditions</b> limit when it can happen, for example "When Bar 3 is below 50".
             <b>Show this event now</b> puts it in the game so you can see it.</li>
+          <li><b>Turn with no event:</b> what the news panel says on that path on a quiet turn.</li>
           <li><b>Historical notes:</b> background reading shown under the game for that path.</li>
           <li><b>Play this path</b> starts a test game on that path.</li>
         </ol></li>
-      <li><b>Turn with no event:</b> what the news panel says on a quiet turn.</li>
       <li><b>Final endings:</b> the best, middle and worst endings, and the averages that pick them.</li>
     </ol>
     <ul>
@@ -2450,6 +2586,22 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     return wrap;
   }
 
+  // A year box that may be left empty (empty = any year). `set` gets a number or null.
+  function yearField(label, get, set) {
+    const id = 'ge-field-' + (++fieldCount);
+    const box = el('input', { id: id, type: 'number', step: '1', placeholder: GT.anyYear });
+    const v = get();
+    box.value = v == null ? '' : String(v);
+    box.addEventListener('input', () => {
+      const t = box.value.trim();
+      set(t === '' || isNaN(Number(t)) ? null : Math.round(Number(t)));
+      renderSoon(); changed();
+    });
+    const wrap = el('div');
+    wrap.append(el('label', { for: id }, label), box);
+    return wrap;
+  }
+
   // A tick box. Changing it rebuilds the panel, as it can show or hide boxes.
   function checkField(label, get, set) {
     const box = el('input', { type: 'checkbox' });
@@ -2542,7 +2694,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     return {
       id: newId('e'), tag: 'warn', headline: '[Event ' + n + ' headline]', body: '[What happened]',
       image: { src: '', alt: '[Image description]', caption: '[Image caption and credit]' },
-      effects: zeroEffects(), chance: 100, conditions: []
+      effects: zeroEffects(), chance: 100, year: null, conditions: []
     };
   }
   function newNote(n) { return { id: newId('n'), title: '[Historical note ' + n + ' title]', body: '[Historical note text]' }; }
@@ -2640,19 +2792,14 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
             id: newId('p'), icon: '✦', name: '[Path ' + n + ']', era: '[Era · years]',
             description: '[Describe who the player is on this path and what they will face.]',
             button: '[Begin as path ' + n + ']', label: '[Path ' + n + ' label]',
-            decisions: [1, 2, 3, 4].map(newDecision), events: [newEvent(1)], notes: [newNote(1)]
+            decisions: [1, 2, 3, 4].map(newDecision), events: [newEvent(1)], notes: [newNote(1)],
+            noEvent: clone(DEFAULTS.game.paths[0].noEvent)
           };
           g.paths.push(p);
           openParts.add('path-' + p.id);
           reshaped();
         })));
       }
-    }));
-
-    // Turn with no event
-    panel.append(part('noEvent', GT.noEvent, d => {
-      d.append(el('p', {}, GT.noEventHelp), textField(GT.dateline, 'game.noEvent.dateline'),
-        textField(GT.headline, 'game.noEvent.headline'), textField(GT.body, 'game.noEvent.body', true));
     }));
 
     // Final endings
@@ -2715,6 +2862,12 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         })));
       }));
 
+      // Turn with no event (this path's own)
+      d.append(part('noEvent-' + p.id, GT.noEvent, qd => {
+        qd.append(el('p', {}, GT.noEventHelp), textField(GT.dateline, pp + '.noEvent.dateline'),
+          textField(GT.headline, pp + '.noEvent.headline'), textField(GT.body, pp + '.noEvent.body', true));
+      }));
+
       // Historical notes
       d.append(part('notes-' + p.id, GT.notes, nd => {
         p.notes.forEach((x, j) => {
@@ -2759,6 +2912,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         }),
         x.image.src && panelButton(GT.removeImage, () => { x.image.src = ''; reshaped(); }, 'ed-danger')));
       d.append(textField(GT.imageAlt, ep + '.image.alt'), textField(GT.imageCaption, ep + '.image.caption'), effectsFields(x.effects),
+        yearField(GT.eventYear, () => x.year, v => { x.year = v; }),
         numberField(GT.chance, () => x.chance, v => { x.chance = clampValue(v); }, 0, 100));
 
       // Conditions
