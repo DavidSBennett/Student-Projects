@@ -394,8 +394,9 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
        game           The game itself, edited in the editor's "Game editor":
          startYear, yearStep, turns   the calendar: each turn is yearStep
                                       years, and the game lasts `turns` turns
-         choicesPerTurn  how many decisions are offered each turn (picked
-                         at random from the path's decisions)
+         choicesPerTurn  how many decisions are offered each turn: that
+                         year's decisions first, then random ones with
+                         year null
          eventChance     the chance (0–100) that an event happens on a turn
          money        the money panel: name, label, symbol ("prefix"),
                       starting amount, income added every turn, and the
@@ -407,7 +408,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
                       its own ending
          paths        the starting choices on the first screen. Each path has
                       its own card text, "decisions" (category, label,
-                      description, hint, effects), "events" (tag, headline,
+                      description, hint, effects, year), "events" (tag, headline,
                       body, image, effects, year, chance and conditions),
                       historical "notes", and "noEvent": what the news
                       panel says on that path on a turn with no event.
@@ -1019,7 +1020,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         label: '[Path ' + p + ' label]',
         decisions: [1, 2, 3, 4].map(d => ({
           id: 'p' + p + 'd' + d, category: '[Category]', label: '[Decision ' + d + ']',
-          description: '[What this decision means]', hint: '[Hint about its effects]', effects: effects()
+          description: '[What this decision means]', hint: '[Hint about its effects]', effects: effects(), year: null
         })),
         events: [1, 2, 3].map(e => ({
           id: 'p' + p + 'e' + e, tag: ['crisis', 'warn', 'good'][e - 1],
@@ -1133,7 +1134,10 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     g.paths.forEach(p => {
       ['decisions', 'events', 'notes'].forEach(k => { if (!Array.isArray(p[k])) p[k] = []; });
       p.noEvent = Object.assign(clone(sharedNoEvent), p.noEvent);
-      p.decisions.forEach(x => { if (!x.effects || typeof x.effects !== 'object') x.effects = {}; });
+      p.decisions.forEach(x => {
+        if (!x.effects || typeof x.effects !== 'object') x.effects = {};
+        if (x.year === undefined || x.year === '') x.year = null;
+      });
       p.events.forEach(x => {
         if (!x.effects || typeof x.effects !== 'object') x.effects = {};
         x.image = Object.assign({ src: '', alt: '', caption: '' }, x.image);
@@ -1284,7 +1288,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
       deletePath: 'Delete path',
       addPath: 'Add path',
       decisions: 'Decisions',
-      decisionsHelp: 'Each turn, the player is offered some of these at random and picks one.',
+      decisionsHelp: 'Each turn, the player is offered some of these and picks one. A decision with a Year is only offered in that year, and that year\'s decisions come first. The rest of the places are filled at random from decisions with no year.',
       decision: 'Decision {n}',
       category: 'Category',
       decisionLabel: 'Name',
@@ -1643,22 +1647,49 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     else run.eventId = eligible[Math.floor(Math.random() * eligible.length)].id;
   }
 
-  // Pick this turn's decisions at random.
-  function pickChoices() {
-    const list = currentPath().decisions.slice();
+  function shuffled(list) {
+    list = list.slice();
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }
-    run.choiceIds = list.slice(0, Math.max(1, Number(data.game.choicesPerTurn) || 1)).map(d => d.id);
+    return list;
+  }
+
+  // The decisions that may be offered this turn. A decision set to a year is
+  // only offered in that year, and comes before the decisions with no year.
+  // If nothing fits this year, every decision may be offered, so the game
+  // never gets stuck with no choices.
+  function allowedDecisions() {
+    const year = yearOf(run.turn);
+    const decisions = currentPath().decisions;
+    const thisYear = decisions.filter(d => eventYear(d) === year);
+    const anyYear = decisions.filter(d => eventYear(d) === null);
+    if (!thisYear.length && !anyYear.length) return { thisYear: [], anyYear: decisions };
+    return { thisYear: thisYear, anyYear: anyYear };
+  }
+
+  function perTurnCount() { return Math.max(1, Number(data.game.choicesPerTurn) || 1); }
+
+  // Pick this turn's decisions: this year's decisions first, then random
+  // decisions with no year, up to the number offered each turn.
+  function pickChoices() {
+    const a = allowedDecisions();
+    const list = shuffled(a.thisYear).concat(shuffled(a.anyYear)).slice(0, perTurnCount());
+    run.choiceIds = shuffled(list).map(d => d.id);
   }
 
   // The decisions on offer this turn (picked again if the list has changed in the editor).
   function currentChoices() {
     const decisions = currentPath().decisions;
-    const perTurn = Math.max(1, Number(data.game.choicesPerTurn) || 1);
+    const a = allowedDecisions();
+    const allowed = a.thisYear.concat(a.anyYear);
+    const want = Math.min(perTurnCount(), allowed.length);
+    const thisYearWant = Math.min(perTurnCount(), a.thisYear.length);
     let list = run.choiceIds.map(id => decisions.find(d => d.id === id)).filter(Boolean);
-    if (list.length < Math.min(perTurn, decisions.length) || list.length > perTurn) {
+    const fits = list.length === want && list.every(d => allowed.includes(d)) &&
+      list.filter(d => a.thisYear.includes(d)).length === thisYearWant;
+    if (!fits) {
       pickChoices();
       list = run.choiceIds.map(id => decisions.find(d => d.id === id)).filter(Boolean);
     }
@@ -2192,7 +2223,10 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
         <ol>
           <li><b>Decisions:</b> each has a <b>Category</b>, <b>Name</b>, <b>Description</b> and a <b>Hint</b>
             the player sees. Under <b>Effects</b>, type how much it changes each thing: <code>5</code> raises it,
-            <code>-5</code> lowers it, <code>0</code> leaves it alone.</li>
+            <code>-5</code> lowers it, <code>0</code> leaves it alone.
+            Type a <b>Year</b> to offer a decision only in that year. That year's decisions are offered first, and
+            any places left are filled at random from decisions with no year. Leave the year empty for a decision
+            that can be offered in any year.</li>
           <li><b>Events:</b> pick the <b>Type</b> (crisis, warning or good news) and type the <b>Headline</b> and
             <b>What happened</b>. Add effects, a picture with <b>Upload image</b>, and a caption with its credit.
             Type a <b>Year</b> to make the event happen in that year every time, and never in any other year.
@@ -2688,7 +2722,7 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
     return fx;
   }
   function newDecision(n) {
-    return { id: newId('d'), category: '[Category]', label: '[Decision ' + n + ']', description: '[What this decision means]', hint: '[Hint about its effects]', effects: zeroEffects() };
+    return { id: newId('d'), category: '[Category]', label: '[Decision ' + n + ']', description: '[What this decision means]', hint: '[Hint about its effects]', effects: zeroEffects(), year: null };
   }
   function newEvent(n) {
     return {
@@ -2832,7 +2866,8 @@ body.is-editing [data-text]:focus { outline: 2px solid var(--edit-outline); back
           const dp = pp + '.decisions.' + j;
           dd.append(part('dec-' + x.id, fill(GT.decision, { n: j + 1 }) + ': ' + stripNotes(x.label), xd => {
             xd.append(textField(GT.category, dp + '.category'), textField(GT.decisionLabel, dp + '.label'),
-              textField(GT.description, dp + '.description', true), textField(GT.hint, dp + '.hint'), effectsFields(x.effects));
+              textField(GT.description, dp + '.description', true), textField(GT.hint, dp + '.hint'), effectsFields(x.effects),
+              yearField(GT.eventYear, () => x.year, v => { x.year = v; }));
             if (p.decisions.length > 1) {
               xd.append(buttonRow(panelButton(GT.deleteDecision, async () => {
                 if (!(await confirmDelete())) return;
