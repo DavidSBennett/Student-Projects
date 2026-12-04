@@ -99,7 +99,11 @@ h2 { font-size: 1.3rem; margin: 0 0 0.6em; font-family: var(--font-ui); }
 .game-btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* Whose turn it is, and buying power */
-.turn-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; font-family: var(--font-ui); }
+.turn-bar {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; font-family: var(--font-ui);
+  position: sticky; top: 0; z-index: 3;      /* stays visible while you scroll */
+  background: var(--surface); padding: 0.3rem 0;
+}
 .turn-msg { margin: 0; font-weight: 700; color: var(--accent); }
 .buy-power { margin: 0; font-weight: 600; }
 
@@ -123,10 +127,10 @@ h2 { font-size: 1.3rem; margin: 0 0 0.6em; font-family: var(--font-ui); }
   flex: 0 1 10rem; min-width: 8.5rem;
   display: flex; flex-direction: column; gap: 0.3rem;
   background: var(--card-bg); border: 2px solid var(--border); border-radius: var(--radius);
-  padding: 0.5rem 0.6rem; font: 0.78rem/1.35 var(--font-ui);
+  padding: 0.5rem 0.6rem; font: 0.66rem/1.3 var(--font-ui);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
-.card-title { margin: 0; font: 700 0.92rem/1.25 var(--font-body); }
+.card-title { margin: 0; font: 700 0.76rem/1.2 var(--font-body); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.2rem; }
 .chip { border-radius: 4px; padding: 0 0.3rem; font-weight: 600; }
 .chip-space { background: var(--chip-space); }
@@ -165,6 +169,11 @@ h2 { font-size: 1.3rem; margin: 0 0 0.6em; font-family: var(--font-ui); }
 .played { margin: 0; padding-left: 1.1rem; font-size: 0.8rem; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+
+/* Hand and market: market beside the hand on wide screens, below it on narrow ones */
+/* Hand and market: the market sits below the hand, so there is no side-by-side layout to manage. */
+.board > h3 { margin-top: 1rem; }
+.hand, .market { gap: 0.6rem; }
 .log ol { margin: 0; padding-left: 1.4rem; font-size: 0.9rem; }
 
 /* Game-over pop-up */
@@ -373,8 +382,7 @@ body.is-editing [data-image-box]::after {
          cards          every card. Each has a title, ability and flavor text;
                         "space", "pr" and "invest" (what it does in each drop
                         space); "raises" + "raiseAmount" (the danger track it
-                        moves when played on a race track, or anywhere if it
-                        is the shared track); "effect" +
+                        moves whenever the card is played); "effect" +
                         "effectAmount" (what its ability does); "cost";
                         "startCount" (copies in each starting deck) and
                         "marketCount" (copies that can be bought).
@@ -393,43 +401,43 @@ body.is-editing [data-image-box]::after {
     "hash": "654c0186c2a74b08a5f3c1332dd3792448792aa3d579b904aba22e7c3d4c2cbe"
   },
   "page": {
-    "title": "\n",
+    "title": "The Kennedy Presidency, 1961–1963",
     "introduction": "John F. Kennedy took office in January 1961 and led the United States until his assassination in Dallas on November 22, 1963. In this game you play as Kennedy, racing the Soviet Union for the Moon and for the world's opinion while managing Cold War crises, the economy, and domestic opposition.",
     "gameAreaHeading": "The Presidency, 1961–1963",
-    "author": "Chase DeRuiter Group 9 US History"
+    "author": "Chase DeRuiter, Edward Hernandez, Maddox Orr, William Teillon Group 9 US History"
   },
   "ui": {
     "browserTabTitle": "JFK",
-    "editLink": "[Edit]",
-    "localChangesNote": "[Note: this page is showing changes that are not in the uploaded file yet]",
-    "footnotesButton": "[Footnotes]",
-    "footnotesTitle": "[Footnotes]",
-    "footnotesBack": "[Back]",
-    "footnoteNumberLabel": "[Footnote {n}]",
-    "yourTurn": "[Your turn]",
-    "aiTurn": "[{player} is taking a turn…]",
-    "buyingPower": "[Buying power: {n}]",
-    "marketHeading": "[Market]",
-    "emptyMarket": "[The market is empty]",
-    "buy": "[Buy]",
-    "cardCost": "[Cost {n}]",
+    "editLink": "Edit",
+    "localChangesNote": "Note: this page is showing changes that are not in the uploaded file yet",
+    "footnotesButton": "Footnotes",
+    "footnotesTitle": "Footnotes",
+    "footnotesBack": "Back",
+    "footnoteNumberLabel": "Footnote {n}",
+    "yourTurn": "Your turn",
+    "aiTurn": "{player} is taking a turn…",
+    "buyingPower": "Buying power: {n}",
+    "marketHeading": "Market",
+    "emptyMarket": "The market is empty",
+    "buy": "Buy",
+    "cardCost": "Cost {n}",
     "cardValue": "{name} +{n}",
-    "investZone": "[Investment]",
-    "dropHint": "[Drag a card here]",
-    "handHeading": "[Your hand]",
-    "deckCount": "[Deck: {deck} · Discard: {discard}]",
-    "aiHandCount": "[Cards in hand: {n}]",
-    "weakened": "[Weakened]",
-    "endTurn": "[End turn]",
-    "newGame": "[New game]",
-    "logHeading": "[What happened]",
-    "logPlayed": "[{player} played {card} on {zone}.]",
-    "logBought": "[{player} bought {card}.]",
-    "winTitle": "[{player} wins!]",
-    "winText": "[{player} reached the end of {track}.]",
-    "nuclearTitle": "[Nuclear war]",
-    "nuclearText": "[{player} reached the end of {track}. Both players lose.]",
-    "playAgain": "[Play again]",
+    "investZone": "Investment",
+    "dropHint": "Drag a card here",
+    "handHeading": "Your hand",
+    "deckCount": "Deck: {deck} · Discard: {discard}",
+    "aiHandCount": "Cards in hand: {n}",
+    "weakened": "Weakened",
+    "endTurn": "End turn",
+    "newGame": "New game",
+    "logHeading": "What happened",
+    "logPlayed": "{player} played {card} on {zone}.",
+    "logBought": "{player} bought {card}.",
+    "winTitle": "{player} wins!",
+    "winText": "{player} reached the end of {track}.",
+    "nuclearTitle": "Nuclear war",
+    "nuclearText": "{player} reached the end of {track}. Both players lose.",
+    "playAgain": "Play again",
     "cardValueMinus": "{name} −{n}"
   },
   "images": {
@@ -446,7 +454,7 @@ body.is-editing [data-image-box]::after {
     "tracks": {
       "space": {
         "name": "Space Race",
-        "length": 15
+        "length": 18
       },
       "pr": {
         "name": "Public Image",
@@ -474,31 +482,31 @@ body.is-editing [data-image-box]::after {
       {
         "id": "c1",
         "title": "Man on the Moon",
-        "ability": "Draw 2 cards.",
-        "flavor": "May 1961: Kennedy tells Congress the nation should land a man on the Moon before the decade is out.",
+        "ability": "Draw 1 card. Raises Economic Instability by 1.",
+        "flavor": "May 1961: Kennedy tells Congress the nation should land a man on the Moon before the decade is out.{{fn: John F. Kennedy, Special Message to the Congress on Urgent National Needs, May 25, 1961, John F. Kennedy Presidential Library and Museum}}",
         "space": 2,
         "pr": 0,
         "invest": 0,
         "raises": "economy",
         "raiseAmount": 1,
         "effect": "draw",
-        "effectAmount": 2,
+        "effectAmount": 1,
         "cost": 0,
-        "startCount": 4,
+        "startCount": 2,
         "marketCount": 0
       },
       {
         "id": "c2",
         "title": "Flexible Response",
-        "ability": "Gain 4 buying power.",
-        "flavor": "Kennedy expands conventional forces and counterinsurgency units, so the U.S. is not limited to nuclear options.",
+        "ability": "Gain 2 buying power. Raises Cold War Tension by 2.",
+        "flavor": "Kennedy expands conventional forces and counterinsurgency units, so the U.S. is not limited to nuclear options.{{fn: John F. Kennedy, Special Message to the Congress on the Defense Budget, March 28, 1961}}",
         "space": 0,
-        "pr": 0,
+        "pr": 1,
         "invest": 0,
         "raises": "military",
         "raiseAmount": 2,
         "effect": "gainInvest",
-        "effectAmount": 4,
+        "effectAmount": 2,
         "cost": 0,
         "startCount": 4,
         "marketCount": 0
@@ -506,15 +514,15 @@ body.is-editing [data-image-box]::after {
       {
         "id": "c3",
         "title": "Civil Rights Address",
-        "ability": "Lower domestic opposition by 4.",
-        "flavor": "June 1963: Kennedy goes on national television to call civil rights a moral issue.",
+        "ability": "Raises Domestic Opposition by 2.",
+        "flavor": "June 1963: Kennedy goes on national television to call civil rights a moral issue. Many white Southern voters and officials are furious, so domestic opposition rises.{{fn: John F. Kennedy, Radio and Television Report to the American People on Civil Rights, June 11, 1963, The American Presidency Project}}",
         "space": 0,
-        "pr": 0,
+        "pr": 1,
         "invest": 2,
-        "raises": "",
-        "raiseAmount": 0,
-        "effect": "lowerBacklash",
-        "effectAmount": 4,
+        "raises": "backlash",
+        "raiseAmount": 2,
+        "effect": "none",
+        "effectAmount": 0,
         "cost": 0,
         "startCount": 2,
         "marketCount": 0
@@ -523,25 +531,25 @@ body.is-editing [data-image-box]::after {
         "id": "c4",
         "title": "Moscow Hotline",
         "ability": "Lower Cold War tension by 3.",
-        "flavor": "After the Cuban Missile Crisis, a direct line between Washington and Moscow is agreed in 1963.",
+        "flavor": "After the Cuban Missile Crisis, a direct line between Washington and Moscow is agreed in 1963.{{fn: U.S. Department of State, Office of the Historian, \"Milestones: 1961–1968,\" Hotline Agreement}}",
         "space": 0,
-        "pr": 3,
+        "pr": 4,
         "invest": 0,
-        "raises": "military",
+        "raises": "",
         "raiseAmount": 0,
         "effect": "lowerMilitary",
         "effectAmount": 3,
         "cost": 5,
         "startCount": 0,
-        "marketCount": 3
+        "marketCount": 6
       },
       {
         "id": "c6",
         "title": "Bay of Pigs",
-        "ability": "No special ability.",
-        "flavor": "April 1961: a CIA-backed invasion of Cuba fails. Kennedy publicly accepts responsibility.",
-        "space": 2,
-        "pr": 2,
+        "ability": "Raises Cold War Tension by 2.",
+        "flavor": "April 1961: a CIA-backed invasion of Cuba fails. Kennedy publicly accepts responsibility, and the failure costs him public image.{{fn: Peter Kornbluh, Bay of Pigs Declassified: The Secret CIA Report on the Invasion of Cuba (New Press, 1998)}}",
+        "space": 0,
+        "pr": -2,
         "invest": 1,
         "raises": "military",
         "raiseAmount": 2,
@@ -549,13 +557,13 @@ body.is-editing [data-image-box]::after {
         "effectAmount": 0,
         "cost": 5,
         "startCount": 0,
-        "marketCount": 2
+        "marketCount": 4
       },
       {
         "id": "c7",
         "title": "Peace Corps",
         "ability": "Draw 1 card.",
-        "flavor": "Created by executive order in 1961, the Peace Corps sends American volunteers to developing countries.",
+        "flavor": "Created by executive order in 1961, the Peace Corps sends American volunteers to developing countries.{{fn: Executive Order 10924, Establishing the Peace Corps, March 1, 1961, The American Presidency Project}}",
         "space": 0,
         "pr": 0,
         "invest": 3,
@@ -565,13 +573,13 @@ body.is-editing [data-image-box]::after {
         "effectAmount": 1,
         "cost": 3,
         "startCount": 0,
-        "marketCount": 3
+        "marketCount": 10
       },
       {
         "id": "c8",
         "title": "Vienna Summit",
-        "ability": "Set back the Soviet space race by 1.",
-        "flavor": "June 1961: Kennedy meets Khrushchev in Vienna and comes away alarmed by Soviet confidence.",
+        "ability": "Set back the Soviet space race by 1. Raises Cold War Tension by 1.",
+        "flavor": "June 1961: Kennedy meets Khrushchev in Vienna and comes away alarmed by Soviet confidence.{{fn: U.S. Department of State, Office of the Historian, Foreign Relations of the United States, 1961–1963, Vol. V, Soviet Union}}",
         "space": 1,
         "pr": 1,
         "invest": 0,
@@ -581,13 +589,13 @@ body.is-editing [data-image-box]::after {
         "effectAmount": 1,
         "cost": 3,
         "startCount": 0,
-        "marketCount": 2
+        "marketCount": 10
       },
       {
         "id": "c9",
         "title": "Berlin Speech",
         "ability": "Lower domestic opposition by 2.",
-        "flavor": "June 1963: standing in West Berlin, Kennedy declares solidarity with the city, saying \"Ich bin ein Berliner.\"",
+        "flavor": "June 1963: standing in West Berlin, Kennedy declares solidarity with the city, saying \"Ich bin ein Berliner.\"{{fn: John F. Kennedy, Address at the Rudolph Wilde Platz, West Berlin, June 26, 1963, John F. Kennedy Presidential Library and Museum}}",
         "space": 0,
         "pr": 1,
         "invest": 1,
@@ -596,6 +604,54 @@ body.is-editing [data-image-box]::after {
         "effect": "lowerBacklash",
         "effectAmount": 2,
         "cost": 3,
+        "startCount": 0,
+        "marketCount": 10
+      },
+      {
+        "id": "cefyblg",
+        "title": "Ole Miss Crisis",
+        "ability": "Raises Domestic Opposition by 3.",
+        "flavor": "Kennedy sends federal forces to Mississippi to enforce James Meredith's court-ordered admission to the University of Mississippi. Violent resistance erupts, intensifying opposition to federal intervention.{{fn: Charles W. Eagles, The Price of Defiance: James Meredith and the Integration of Ole Miss (University Press of Mississippi, 2009)}}",
+        "space": 1,
+        "pr": 1,
+        "invest": 1,
+        "raises": "backlash",
+        "raiseAmount": 3,
+        "effect": "none",
+        "effectAmount": 0,
+        "cost": 3,
+        "startCount": 0,
+        "marketCount": 2
+      },
+      {
+        "id": "cmc1",
+        "title": "Cuban Missile Crisis",
+        "ability": "Draw 1 card. Raises Cold War Tension by 3.",
+        "flavor": "October 1962: after U.S. spy planes photograph Soviet missiles in Cuba, Kennedy orders a naval quarantine, and the superpowers stand at the brink of nuclear war.{{fn: Ernest R. May and Philip D. Zelikow, eds., The Kennedy Tapes: Inside the White House During the Cuban Missile Crisis (Harvard University Press, 1997)}}",
+        "space": 0,
+        "pr": 2,
+        "invest": 0,
+        "raises": "military",
+        "raiseAmount": 3,
+        "effect": "draw",
+        "effectAmount": 1,
+        "cost": 4,
+        "startCount": 0,
+        "marketCount": 2
+      },
+      {
+        "id": "tbt1",
+        "title": "Test Ban Treaty",
+        "ability": "Lower Cold War tension by 2.",
+        "flavor": "August 1963: the U.S., Soviet Union and Britain sign a treaty banning nuclear weapons tests in the atmosphere, underwater and in outer space.{{fn: Limited Test Ban Treaty, signed August 5, 1963, Moscow; U.S. Department of State, Office of the Historian}}",
+        "space": 0,
+        "pr": 2,
+        "invest": 0,
+        "raises": "",
+        "raiseAmount": 0,
+        "effect": "lowerMilitary",
+        "effectAmount": 2,
+        "cost": 4,
         "startCount": 0,
         "marketCount": 2
       }
@@ -792,7 +848,7 @@ body.is-editing [data-image-box]::after {
       marketSize: 'Cards in the market',
       penalty: 'Weakened cards keep this % of their value',
       cardsHeading: 'Cards',
-      cardsHelp: 'One row per card. The three number columns after the flavor text say how much the card does in each drop space. "Raises" is the danger track that changes when the card is played on a race track. The shared track changes wherever the card is played. Type a minus number (for example -2) to make a card lower a value instead of raising it.',
+      cardsHelp: 'One row per card. The three number columns after the flavor text say how much the card does in each drop space. "Raises" is the danger track that changes when the card is played, in any drop space. Type a minus number (for example -2) to make a card lower a value instead of raising it.',
       title: 'Title',
       ability: 'Ability text',
       effect: 'Ability effect',
@@ -1106,17 +1162,15 @@ body.is-editing [data-image-box]::after {
      some buying power. On your turn you play cards from your hand onto one
      of three drop spaces:
        space / pr   move your race track forward by the card's value
-                    (less if you are weakened), and push up the danger
-                    track the card "raises"
+                    (less if you are weakened)
        invest       add the card's invest value to your buying power
-     A card that raises the shared track moves it in ANY drop space.
+     In every drop space, the card also pushes up the danger track it
+     "raises" (investing can't avoid the danger).
      Every card's ability effect happens wherever it is played. Buying power
      buys cards from the market; bought cards go to your discard pile.
-     At the end of a turn, played cards go to the discard pile and any cards
-     still in your hand stay there; then you draw back up to a full hand.
-     If you played no cards at all, your whole hand is discarded first and
-     you draw a fresh one, so cards that can't be played safely never leave
-     a player stuck. (The discard pile is shuffled into a new deck when needed.)
+     Unspent buying power carries over to your next turn.
+     At the end of a turn, every card goes to the discard pile and you draw
+     a new hand (the discard pile is shuffled into a new deck when needed).
      ------------------------------------------------------------------- */
   const RACES = ['space', 'pr'];
   const DANGERS = ['backlash', 'economy', 'military'];
@@ -1223,13 +1277,6 @@ body.is-editing [data-image-box]::after {
     return Math.floor(base * Math.min(100, num(settings().penaltyPercent)) / 100);
   }
 
-  // Does playing this card in this drop space move the danger track it names?
-  // The shared track moves wherever the card is played; a player's own danger
-  // tracks only move when the card is played on a race track.
-  function movesDanger(card, zone) {
-    return DANGERS.includes(card.raises) && (zone !== 'invest' || card.raises === SHARED);
-  }
-
   function playCard(who, index, zone) {
     const p = match.players[who];
     const card = cardById(p.hand[index]);
@@ -1241,8 +1288,9 @@ body.is-editing [data-image-box]::after {
     } else {
       setTrackValue(p, zone, p[zone] + effectiveValue(p, card, zone));
     }
-    // "Raises" with a minus amount lowers that danger track instead.
-    if (movesDanger(card, zone)) {
+    // "Raises" applies wherever the card is played, so Investment can't dodge it.
+    // A minus amount lowers that danger track instead.
+    if (DANGERS.includes(card.raises)) {
       setTrackValue(p, card.raises, trackValue(p, card.raises) + int(card.raiseAmount));
     }
     applyAbility(p, match.players[other(who)], card);
@@ -1286,14 +1334,11 @@ body.is-editing [data-image-box]::after {
 
   function endTurn(who) {
     const p = match.players[who];
-    const playedAny = ZONES.some(z => p.played[z].length);
     ZONES.forEach(z => { p.discard.push(...p.played[z]); p.played[z] = []; });
-    p.hand = p.hand.filter(cardById);     // a card deleted in the editor can't be played, so it can't block a new hand
-    p.buy = 0;
-    // Passing with nothing played swaps the whole hand, so a hand that can
-    // only start a nuclear war can't block a player (or the computer) forever.
-    if (!playedAny) { p.discard.push(...p.hand); p.hand = []; }
-    drawCards(p, num(settings().handSize) - p.hand.length);
+    p.discard.push(...p.hand);
+    p.hand = [];
+    // Unspent buying power carries over to the next turn.
+    drawCards(p, num(settings().handSize));
     match.turn = other(who);
     match.selected = null;
   }
@@ -1371,15 +1416,16 @@ body.is-editing [data-image-box]::after {
       if (gain > 0 && p[zone] + gain >= len) score += 100;        // this move wins
       score += gain * (1 + p[zone] / len);                        // a minus value scores below 0
     }
+    // The danger track moves in every drop space, so it counts for every zone.
     const danger = card.raises, rise = int(card.raiseAmount);
-    if (movesDanger(card, zone) && rise) {
+    if (DANGERS.includes(danger) && rise) {
       const dlen = trackLength(danger), before = trackValue(p, danger);
       const after = Math.max(0, Math.min(dlen, before + rise));
-      if (danger === SHARED && after >= dlen) return -1000;       // never start a nuclear war
+      if (danger === SHARED && after >= dlen) return -1000;     // never start a nuclear war
       // Raising a danger track costs points; lowering one earns them.
       // Either matters more the fuller the track is.
       score -= (after - before) * (Math.max(before, after) / dlen) * 1.5;
-      if (after >= dlen && before < dlen) score -= 4;             // would become weakened
+      if (after >= dlen && before < dlen) score -= 4;           // would become weakened
     }
     const n = num(card.effectAmount), t = EFFECT_TRACK[card.effect];
     if (card.effect === 'draw') score += n * 1.2;
@@ -1481,23 +1527,13 @@ body.is-editing [data-image-box]::after {
     shared.append(trackRow(SHARED, match.heat, false, notes));
     board.append(shared);
 
-    // The market.
-    board.append(textEl('h3', 'ui.marketHeading', notes));
-    const market = el('div', { class: 'card-row market' });
-    match.market.forEach((id, index) => {
-      const card = cardById(id);
-      if (card) market.append(cardEl(card, { market: true, index: index, canBuy: yourTurn && num(card.cost) <= human.buy }));
-    });
-    if (!market.children.length) market.append(rich('p', uiText('emptyMarket'), notes, { class: 'muted' }));
-    board.append(market);
-
     // The three drop spaces (showing what whoever's turn it is has played).
     const zones = el('div', { class: 'zones' });
     zones.style.marginTop = '1rem';
     ZONES.forEach(z => zones.append(zoneEl(z, current, yourTurn, notes)));
     board.append(zones);
 
-    // The player's hand.
+    // The player's hand, with the market directly below it.
     board.append(textEl('h3', 'ui.handHeading', notes));
     board.append(rich('p', uiText('deckCount', { deck: human.deck.length, discard: human.discard.length }), notes, { class: 'muted small' }));
     const hand = el('div', { class: 'card-row hand' });
@@ -1506,6 +1542,15 @@ body.is-editing [data-image-box]::after {
       if (card) hand.append(cardEl(card, { hand: true, index: index, playable: yourTurn }));
     });
     board.append(hand);
+
+    board.append(textEl('h3', 'ui.marketHeading', notes));
+    const market = el('div', { class: 'card-row market' });
+    match.market.forEach((id, index) => {
+      const card = cardById(id);
+      if (card) market.append(cardEl(card, { market: true, index: index, canBuy: yourTurn && num(card.cost) <= human.buy }));
+    });
+    if (!market.children.length) market.append(rich('p', uiText('emptyMarket'), notes, { class: 'muted' }));
+    board.append(market);
 
     const actions = el('div', { class: 'actions' });
     const end = gameButton(uiText('endTurn'), humanEndTurn, 'primary', notes);
@@ -1959,8 +2004,7 @@ body.is-editing [data-image-box]::after {
           <li>The next three numbers say how much the card does in each drop space: the two race tracks
             and investment (buying power).</li>
           <li><b>Raises</b> and <b>By</b>: which danger track changes when the card is played on a
-            race track, and by how much. The shared track changes wherever the card is played,
-            even on investment.</li>
+            race track, and by how much.</li>
           <li>To make a card <b>lower</b> something, type a minus number, for example <code>-2</code>.
             A minus number in <b>By</b> lowers that danger track. A minus number for a race track
             moves the player back. On the card it shows as −2.</li>
